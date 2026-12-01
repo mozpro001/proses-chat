@@ -1,42 +1,65 @@
-<!-- 1. PASSWORD SCREEN -->
-<div id="lockScreen">
-  <h1>ðŸ”’ PROSES</h1>
-  <p style="font-size:13px;color:#888">Enter Password</p>
-  <input type="password" id="passInput" placeholder="Password" onkeydown="if(event.key==='Enter')checkPass()">
-  <button onclick="checkPass()">Unlock</button>
-  <p id="passErr" style="color:#ff4444;font-size:13px;min-height:18px"></p>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>PROSES Chat</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,Segoe UI,Roboto,sans-serif;background:#111;color:#eee;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+#login{display:flex;flex-direction:column;justify-content:center;align-items:center;height:100dvh;padding:20px;gap:14px}
+#login h1{font-size:24px;color:#ff6b9d;letter-spacing:1px}
+#login p{font-size:13px;color:#888;text-align:center}
+#login input{padding:14px;border-radius:10px;border:1px solid #333;background:#222;color:#eee;width:260px;font-size:16px;text-align:center}
+#login button{padding:14px 24px;border-radius:10px;border:none;background:#ff6b9d;color:#fff;font-size:16px;font-weight:600;cursor:pointer;width:260px}
+#err{color:#ff4444;font-size:13px;min-height:18px}
+#chat{display:none;flex-direction:column;height:100dvh}
+#header{background:#1c1c1c;padding:14px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #333;flex-shrink:0}
+#header h2{font-size:16px;color:#ff6b9d}
+#status{font-size:12px;color:#888;display:flex;align-items:center;gap:6px}
+#status .dot{width:8px;height:8px;border-radius:50%;background:#666}
+#status.online .dot{background:#4caf50;box-shadow:0 0 6px #4caf50}
+#messages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
+.msg{max-width:78%;padding:10px 12px;border-radius:14px;font-size:15px;word-wrap:break-word;position:relative;line-height:1.35}
+.msg.mine{background:#ff6b9d;color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.msg.theirs{background:#2a2a2a;color:#eee;align-self:flex-start;border-bottom-left-radius:4px}
+.msg .time{font-size:10px;opacity:.65;margin-top:4px;display:block}
+.msg .del{position:absolute;top:-6px;right:-6px;background:#333;color:#fff;border:1px solid #444;width:20px;height:20px;border-radius:50%;font-size:11px;cursor:pointer;display:none;align-items:center;justify-content:center;padding:0;line-height:1}
+.msg.mine:hover .del,.msg.mine:active .del{display:flex}
+#inputBar{display:flex;gap:8px;padding:10px;background:#1c1c1c;border-top:1px solid #333;flex-shrink:0}
+#inputBar input{flex:1;padding:13px 16px;border-radius:22px;border:none;background:#222;color:#eee;font-size:15px;outline:none}
+#inputBar button{padding:0 20px;border-radius:22px;border:none;background:#ff6b9d;color:#fff;font-weight:600;cursor:pointer;font-size:15px}
+.empty{text-align:center;color:#555;font-size:13px;margin-top:40px}
+#loading{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:#111;z-index:999;justify-content:center;align-items:center;flex-direction:column;gap:10px}
+.spinner{width:30px;height:30px;border:3px solid #333;border-top-color:#ff6b9d;border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div id="loading">
+  <div class="spinner"></div>
+  <p style="color:#888;font-size:14px">Connecting to PROSES...</p>
 </div>
 
-<!-- 2. NUMBER SELECTION SCREEN -->
-<div id="login">
+<div id="login" style="display:none;">
   <h1>PROSES Chat</h1>
-  <p>Select your number to enter</p>
-  <button class="num-btn" onclick="login('0745466195')">0745466195</button>
-  <button class="num-btn" onclick="login('0747723339')">0747723339</button>
+  <p>Enter your phone number to link this device</p>
+  <input id="phone" type="tel" placeholder="0745466195" maxlength="15">
+  <button onclick="saveNumber()">Link Device</button>
+  <p id="err"></p>
 </div>
 
-<!-- 3. CHAT SCREEN -->
-<div id="chat">
+<div id="chat" style="display:none;">
   <div id="header">
-    <h2>ðŸ’¬ PROSES</h2>
+    <h2>💬 PROSES</h2>
     <span id="status"><span class="dot"></span><span id="statusText">connecting...</span></span>
   </div>
   <div id="messages"></div>
   <div id="inputBar">
-    <button class="icon-btn" onclick="document.getElementById('cameraInput').click()">ðŸ“·</button>
-    <input type="file" id="cameraInput" accept="image/*" capture="environment" onchange="uploadFile(event)">
-    
-    <button class="icon-btn" onclick="document.getElementById('fileInput').click()">ðŸ“Ž</button>
-    <input type="file" id="fileInput" onchange="uploadFile(event)">
-    
-    <input type="text" id="msgInput" placeholder="Message..." onkeydown="if(event.key==='Enter')send()">
-    <button id="sendBtn" onclick="send()">Send</button>
+    <input id="msgInput" placeholder="Message..." onkeydown="if(event.key==='Enter')send()">
+    <button onclick="send()">Send</button>
   </div>
-</div>
-
-<div id="viewer" onclick="closeViewer()">
-  <button>Close âœ•</button>
-  <img id="viewerImg" src="">
 </div>
 
 <script type="module">
@@ -53,50 +76,89 @@ const firebaseConfig = {
   appId: "1:715099048050:web:d0f26e45b00d2158af1aeb"
 };
 
+// Added support for Uganda numbers (+256)
+const ALLOWED = ["0745466195", "0747723339", "+256745466195", "+256747723339"];
+
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
 
 let myNumber = null;
 
-// 1. Check Password
-window.checkPass = function() {
-  const pass = document.getElementById('passInput').value.trim();
-  if (pass === "mospro") {
-    document.getElementById('lockScreen').style.display = 'none';
-    document.getElementById('login').style.display = 'flex';
-  } else {
-    document.getElementById('passErr').textContent = 'Wrong password';
-  }
-};
-
-// 2. Select Number and Login
-window.login = async function(num) {
-  document.getElementById('login').style.display = 'none';
-  document.getElementById('chat').style.display = 'flex';
-  document.getElementById('statusText').textContent = 'connecting...';
+// This runs automatically as soon as the file opens
+window.addEventListener('load', async () => {
+  document.getElementById('loading').style.display = 'flex';
+  const savedNum = localStorage.getItem('myNumber');
   
+  if (savedNum && ALLOWED.includes(savedNum)) {
+    // We already know who they are, log them in automatically
+    myNumber = savedNum;
+    try {
+      await signInAnonymously(auth);
+      startChat();
+    } catch (e) {
+      alert("Connection error. Please check your internet.");
+      document.getElementById('loading').style.display = 'none';
+    }
+  } else {
+    // First time opening the app, ask for number
+    document.getElementById('loading').style.display = 'none';
+    document.getElementById('login').style.display = 'flex';
+  }
+});
+
+window.saveNumber = async function() {
+  const num = document.getElementById('phone').value.trim();
+  document.getElementById('err').textContent = '';
+  
+  if (!ALLOWED.includes(num)) {
+    document.getElementById('err').textContent = 'This number is not allowed.';
+    return;
+  }
+  
+  localStorage.setItem('myNumber', num);
   myNumber = num;
+  
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('loading').style.display = 'flex';
   
   try {
     await signInAnonymously(auth);
     startChat();
   } catch (e) {
-    alert("Error connecting: " + e.message);
+    document.getElementById('err').textContent = 'Error: ' + e.message;
+    document.getElementById('login').style.display = 'flex';
+    document.getElementById('loading').style.display = 'none';
   }
 };
 
-// 3. Start Chatting
 function startChat() {
-  document.getElementById('statusText').textContent = 'online';
-  document.getElementById('status').classList.add('online');
+  document.getElementById('loading').style.display = 'none';
+  document.getElementById('login').style.display = 'none';
+  document.getElementById('chat').style.display = 'flex';
+
+  const presCol = collection(db, 'presence');
+  const beat = () => addDoc(presCol, { number: myNumber, ts: Date.now() }).catch(()=>{});
+  beat();
+  setInterval(beat, 5000);
+
+  onSnapshot(presCol, (snap) => {
+    const now = Date.now();
+    let other = false;
+    snap.forEach(d => {
+      const x = d.data();
+      if (x.number !== myNumber && (now - x.ts) < 15000) other = true;
+    });
+    document.getElementById('statusText').textContent = other ? 'online' : 'offline';
+    document.getElementById('status').classList.toggle('online', other);
+  });
 
   const q = query(collection(db, 'messages'), orderBy('time'));
   onSnapshot(q, (snap) => {
     const box = document.getElementById('messages');
     box.innerHTML = '';
     if (snap.empty) {
-      box.innerHTML = '<div class="empty">No messages yet. Say hi! ðŸ‘‹</div>';
+      box.innerHTML = '<div class="empty">No messages yet. Say hi! 👋</div>';
       return;
     }
     snap.forEach(d => renderMsg({ id: d.id, ...d.data() }));
@@ -110,20 +172,8 @@ function renderMsg(m) {
   const mine = m.sender === myNumber;
   div.className = 'msg ' + (mine ? 'mine' : 'theirs');
   const t = new Date(m.time || Date.now()).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-  
-  let content = "";
-  
-  if (m.type === 'image') {
-    content = `<img src="${m.data}" onclick="viewImg('${m.data}')" alt="Photo">`;
-  } else if (m.type === 'file') {
-    content = `<a href="${m.data}" download="${m.text}" class="file-link">ðŸ“„ ${m.text}</a>`;
-  } else {
-    content = escapeHtml(m.text);
-  }
-
-  let deleteBtn = mine ? `<button class="del-btn" onclick="del('${m.id}')">ðŸ—‘ï¸ Delete</button>` : '';
-
-  div.innerHTML = content + `<span class="time">${t}</span>` + deleteBtn;
+  div.innerHTML = escapeHtml(m.text) + `<span class="time">${t}</span>` +
+    (mine ? `<button class="del" onclick="del('${m.id}')">✕</button>` : '');
   box.appendChild(div);
 }
 
@@ -133,50 +183,13 @@ window.send = async function() {
   if (!text || !myNumber) return;
   input.value = '';
   try {
-    await addDoc(collection(db, 'messages'), { sender: myNumber, type: 'text', text: text, time: Date.now() });
+    await addDoc(collection(db, 'messages'), { sender: myNumber, text, time: Date.now() });
   } catch(e) { alert('Send failed: ' + e.message); }
 };
 
-window.uploadFile = function(event) {
-  const file = event.target.files[0];
-  if (!file) return;
-  
-  if (file.size > 2000000) {
-    alert("File is too large. Please pick a smaller file (under 2MB).");
-    return;
-  }
-
-  const reader = new FileReader();
-  reader.onload = async function(e) {
-    const data = e.target.result;
-    const isImage = file.type.startsWith('image/');
-    
-    try {
-      await addDoc(collection(db, 'messages'), { 
-        sender: myNumber, 
-        type: isImage ? 'image' : 'file',
-        text: file.name,
-        data: data, 
-        time: Date.now() 
-      });
-    } catch(e) { alert("Failed to send file."); }
-  };
-  reader.readAsDataURL(file);
-  
-  event.target.value = '';
-};
-
 window.del = async function(id) {
-  if (!confirm('Delete this for both of you?')) return;
+  if (!confirm('Delete for both?')) return;
   try { await deleteDoc(doc(db, 'messages', id)); } catch(e) {}
-};
-
-window.viewImg = function(src) {
-  document.getElementById('viewerImg').src = src;
-  document.getElementById('viewer').style.display = 'flex';
-};
-window.closeViewer = function() {
-  document.getElementById('viewer').style.display = 'none';
 };
 
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
